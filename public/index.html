@@ -1,0 +1,60 @@
+<!doctype html><!-- 繁體中文註解：使用 HTML5 文件格式 -->
+<html lang="zh-Hant"><!-- 繁體中文註解：設定頁面使用繁體中文 -->
+<head><!-- 繁體中文註解：開始文件標頭 -->
+<meta charset="utf-8"><!-- 繁體中文註解：設定 UTF-8 編碼 -->
+<meta name="viewport" content="width=device-width, initial-scale=1"><!-- 繁體中文註解：支援行動裝置版面 -->
+<title>多人遊戲連線測試</title><!-- 繁體中文註解：設定頁面標題 -->
+<style>/* 繁體中文註解：設定連線測試頁面的基本樣式 */
+body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#f4f7f5;color:#18342b}form,section{background:white;border-radius:12px;padding:1rem;margin:1rem 0}label{display:inline-block;margin:.4rem}input,button{padding:.55rem;border:1px solid #9aafa5;border-radius:6px}button{cursor:pointer;background:#d7eee3}li{margin:.35rem 0}.error{color:#a22}
+</style><!-- 繁體中文註解：結束測試頁面的基本樣式 -->
+</head><!-- 繁體中文註解：結束文件標頭 -->
+<body><!-- 繁體中文註解：開始頁面內容 -->
+<h1>多人遊戲連線測試</h1><!-- 繁體中文註解：顯示測試頁標題 -->
+<p id="connection">尚未加入多人房間</p><!-- 繁體中文註解：顯示即時連線狀態 -->
+<form id="joinForm"><!-- 繁體中文註解：建立玩家加入表單 -->
+<label>暱稱 <input id="nickname" maxlength="12" value="玩家" required></label><!-- 繁體中文註解：輸入最多十二字的暱稱 -->
+<label>角色編號 <input id="role" type="number" min="0" max="999" value="0" required></label><!-- 繁體中文註解：輸入角色編號 -->
+<button>加入遊戲</button><!-- 繁體中文註解：送出加入要求 -->
+</form><!-- 繁體中文註解：結束玩家加入表單 -->
+<form id="moveForm"><!-- 繁體中文註解：建立位置更新表單 -->
+<label>X <input id="x" type="number" min="-1000" max="1000" step="any" value="0"></label><!-- 繁體中文註解：輸入 X 座標 -->
+<label>Z <input id="z" type="number" min="-1000" max="1000" step="any" value="0"></label><!-- 繁體中文註解：輸入 Z 座標 -->
+<label>面向 <input id="facing" type="number" min="-6.283185307" max="6.283185307" step="any" value="0"></label><!-- 繁體中文註解：輸入面向角度 -->
+<button>更新位置</button><!-- 繁體中文註解：傳送目前位置 -->
+</form><!-- 繁體中文註解：結束位置更新表單 -->
+<form id="progressForm"><!-- 繁體中文註解：建立答題進度表單 -->
+<label>答對題數 <input id="correct" type="number" min="0" max="6" value="0"></label><!-- 繁體中文註解：輸入答對題數 -->
+<label>第一次答對 <input id="firstCorrect" type="number" min="0" max="6" value="0"></label><!-- 繁體中文註解：輸入第一次答對題數 -->
+<button>更新進度</button><!-- 繁體中文註解：送出答題進度 -->
+</form><!-- 繁體中文註解：結束答題進度表單 -->
+<form id="chatForm"><!-- 繁體中文註解：建立同房聊天表單 -->
+<label>聊天訊息 <input id="chatText" maxlength="160" required></label><!-- 繁體中文註解：輸入要傳送給同房玩家的訊息 -->
+<button>傳送訊息</button><!-- 繁體中文註解：送出聊天訊息 -->
+</form><!-- 繁體中文註解：結束同房聊天表單 -->
+<form id="messageForm"><!-- 繁體中文註解：建立多人自訂訊息測試表單 -->
+<label>自訂訊息 <input id="customText" maxlength="120" required></label><!-- 繁體中文註解：輸入要廣播的自訂訊息 -->
+<button>廣播測試訊息</button><!-- 繁體中文註解：使用 MP.send 廣播自訂訊息 -->
+</form><!-- 繁體中文註解：結束多人自訂訊息測試表單 -->
+<p id="message" aria-live="polite"></p><!-- 繁體中文註解：顯示伺服器回覆與錯誤 -->
+<section><h2>線上玩家</h2><ul id="players"></ul></section><!-- 繁體中文註解：呈現所有玩家即時位置 -->
+<section><h2>完成排行榜</h2><ol id="rank"></ol></section><!-- 繁體中文註解：呈現本局完成排行榜 -->
+<script src="https://cfchen58.synology.me:3443/mp.js"></script><!-- 繁體中文註解：載入老師提供且不可修改的多人連線工具 -->
+<script>// 繁體中文註解：透過官方 MP API 連線與操作多人遊戲
+const SERVER_URL='https://cfchen58.synology.me:3443'; // 繁體中文註解：設定老師全班共用多人伺服器
+const MP=window.MP; // 繁體中文註解：取得老師提供的多人連線工具
+const byId=(id)=>document.getElementById(id); // 繁體中文註解：依識別碼取得頁面元素
+let joined=false; // 繁體中文註解：記錄本頁是否已加入多人房間
+MP.on("status",(state,message)=>{byId("connection").textContent=message||state;if(state==="offline"||state==="error")joined=false;}); // 繁體中文註解：顯示老師伺服器連線狀態並清除離線加入狀態
+MP.on("welcome",()=>{joined=true;byId("message").textContent="已加入老師的共用房間";}); // 繁體中文註解：收到官方加入通知
+MP.on("players",(players)=>{const list=byId("players");list.replaceChildren();for(const player of players){const item=document.createElement("li");item.textContent=player.name+"（角色 "+player.look+"）：X "+player.x.toFixed(2)+"，Z "+player.z.toFixed(2)+"，面向 "+player.r.toFixed(2);list.append(item);}}); // 繁體中文註解：以安全文字呈現 MP 回報的玩家位置
+MP.on("rank",(rankings)=>{const list=byId("rank");list.replaceChildren();for(const entry of rankings){const item=document.createElement("li");item.textContent=entry.name||entry.nickname||"玩家";list.append(item);}}); // 繁體中文註解：呈現老師伺服器提供的排行榜
+MP.on("chat",(chat)=>{const item=document.createElement("li");item.textContent=(chat.sys?"系統":chat.name)+"："+chat.text;byId("message").textContent=item.textContent;}); // 繁體中文註解：顯示同房聊天與系統訊息
+MP.onMessage("test",(data,sender)=>{byId("message").textContent="收到玩家 "+sender+" 的測試訊息："+data.text;}); // 繁體中文註解：接收官方自訂多人訊息
+byId("joinForm").addEventListener("submit",(event)=>{event.preventDefault();const name=byId("nickname").value.trim();const look=Number(byId("role").value);if(!MP.socket)MP.connect(SERVER_URL,{name,look,room:""});else MP.rename(name);}); // 繁體中文註解：以 MP.connect 加入老師伺服器的預設班級房間
+byId("moveForm").addEventListener("submit",(event)=>{event.preventDefault();if(!joined){byId("message").textContent="請先加入遊戲";return;}MP.move(Number(byId("x").value),Number(byId("z").value),Number(byId("facing").value));}); // 繁體中文註解：透過 MP.move 更新位置與面向
+byId("progressForm").addEventListener("submit",(event)=>{event.preventDefault();if(!joined){byId("message").textContent="請先加入遊戲";return;}MP.progress(Number(byId("correct").value),Number(byId("firstCorrect").value));}); // 繁體中文註解：透過 MP.progress 更新答題進度
+byId("chatForm").addEventListener("submit",(event)=>{event.preventDefault();if(!joined){byId("message").textContent="請先加入遊戲";return;}MP.chat(byId("chatText").value.trim());byId("chatText").value="";}); // 繁體中文註解：透過 MP.chat 傳送聊天訊息
+byId("messageForm").addEventListener("submit",(event)=>{event.preventDefault();if(!joined){byId("message").textContent="請先加入遊戲";return;}MP.send("test",{text:byId("customText").value.trim()});byId("customText").value="";}); // 繁體中文註解：透過 MP.send 廣播自訂訊息
+</script><!-- 繁體中文註解：結束官方 MP 多人連線程式 -->
+</body><!-- 繁體中文註解：結束頁面內容 -->
+</html><!-- 繁體中文註解：結束 HTML 文件 -->

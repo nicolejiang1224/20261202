@@ -1,0 +1,79 @@
+<!doctype html><!-- 繁體中文註解：使用 HTML5 文件格式 -->
+<html lang="zh-Hant"><!-- 繁體中文註解：設定繁體中文頁面語系 -->
+  <head><!-- 繁體中文註解：開始頁面標頭 -->
+    <meta charset="utf-8"><!-- 繁體中文註解：使用 UTF-8 編碼 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1"><!-- 繁體中文註解：配合裝置寬度顯示 -->
+    <title>水上綠洲｜Three.js × p5.js</title><!-- 繁體中文註解：設定頁面標題 -->
+    <link rel="stylesheet" href="style.css"><!-- 繁體中文註解：載入場景樣式 -->
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><!-- 繁體中文註解：以 Import Map 載入 Three.js 0.160 -->
+    <script src="libraries/p5.min.js"></script><!-- 繁體中文註解：載入 p5.js 介面函式庫 -->
+  </head><!-- 繁體中文註解：結束頁面標頭 -->
+  <body><!-- 繁體中文註解：開始頁面內容 -->
+    <main id="scene" aria-label="水上平台 3D 場景"></main><!-- 繁體中文註解：提供 Three.js 場景容器 -->
+    <aside id="stampPanel" class="stamp-panel" aria-label="五島集章框"><!-- 繁體中文註解：固定顯示五座島嶼的集章狀態 -->
+      <h2>集章框 <span id="stampProgressCount">0 / 5</span></h2><!-- 繁體中文註解：顯示已完成與總集章數 -->
+      <ol id="stampList" class="stamp-list"><!-- 繁體中文註解：列出五座島嶼各自的紀念章 -->
+        <li class="stamp-item" data-stamp-index="0"><span class="stamp-icon" aria-hidden="true">🛠️</span><span class="stamp-name">手作市集</span><span class="stamp-status">未集章</span></li>
+        <li class="stamp-item" data-stamp-index="1"><span class="stamp-icon" aria-hidden="true">♨️</span><span class="stamp-name">溫泉雪國</span><span class="stamp-status">未集章</span></li>
+        <li class="stamp-item" data-stamp-index="2"><span class="stamp-icon" aria-hidden="true">🏞️</span><span class="stamp-name">高山瀑布</span><span class="stamp-status">未集章</span></li>
+        <li class="stamp-item" data-stamp-index="3"><span class="stamp-icon" aria-hidden="true">🍜</span><span class="stamp-name">世界美食</span><span class="stamp-status">未集章</span></li>
+        <li class="stamp-item" data-stamp-index="4"><span class="stamp-icon" aria-hidden="true">🌸</span><span class="stamp-name">櫻花野餐</span><span class="stamp-status">未集章</span></li>
+      </ol>
+    </aside>
+    <section id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden><!-- 繁體中文註解：抵達未集章島嶼時顯示互動測驗 -->
+      <form id="quizForm" class="modal-card quiz-card">
+        <button id="quizClose" class="modal-close" type="button" aria-label="關閉測驗">×</button>
+        <p id="quizIslandName" class="modal-eyebrow"></p>
+        <h2 id="quizTitle">島嶼情境測驗</h2>
+        <p id="quizQuestion" class="quiz-question"></p>
+        <fieldset id="quizChoices" class="quiz-choices" aria-label="請選擇一個答案"></fieldset>
+        <p id="quizFeedback" class="form-feedback" aria-live="polite"></p>
+        <button class="modal-submit" type="submit">確認送出</button>
+      </form>
+    </section>
+    <section id="certificateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="certificateTitle" hidden><!-- 繁體中文註解：五枚紀念章集齊後顯示冒險結算證書 -->
+      <article class="modal-card certificate-card">
+        <button id="certificateClose" class="modal-close" type="button" aria-label="關閉結算證書">×</button>
+        <p class="modal-eyebrow">五島冒險完成</p>
+        <h2 id="certificateTitle">冒險結算證書</h2>
+        <p id="certificateTraveler" class="certificate-traveler"></p>
+        <p id="certificateChoice" class="certificate-choice"></p>
+        <h3 id="certificatePersonality" class="certificate-personality"></h3>
+        <p id="certificateTraits" class="certificate-traits"></p>
+        <p class="certificate-keywords"><strong>祝福關鍵字</strong><span id="certificateKeywords"></span></p>
+        <p id="certificateBreakdown" class="certificate-breakdown"></p>
+        <button id="playAgainButton" class="modal-submit" type="button">再玩一次</button>
+      </article>
+    </section>
+    <section id="characterSetup" class="setup-backdrop" aria-labelledby="setupTitle"><!-- 繁體中文註解：進入場景前顯示主角個人化設定 -->
+      <form id="characterForm" class="setup-card"><!-- 繁體中文註解：建立角色名稱、同行動物與外觀設定表單 -->
+        <h1 id="setupTitle">設定你的旅程主角</h1><!-- 繁體中文註解：顯示角色設定標題 -->
+        <p id="setupDescription">準備好後，帶著主角一起探索五座主題島。</p><!-- 繁體中文註解：說明設定用途 -->
+        <div class="setup-preview"><canvas id="characterPreviewCanvas" aria-label="角色外觀即時預覽"></canvas><div class="outfit-preview-copy" aria-live="polite"><span id="outfitStyleTag" class="outfit-style-tag">手作日常</span><strong id="outfitScene">手作、烘焙與市集漫遊</strong><p id="outfitNote">燕麥色棉麻圍裙搭配交叉肩帶與大口袋，方便收納小工具。</p></div></div><!-- 繁體中文註解：即時預覽角色並顯示所選服裝的風格資訊 -->
+        <label class="setup-field">角色名稱<input id="playerName" name="playerName" type="text" maxlength="12" placeholder="輸入你的名稱" required></label><!-- 繁體中文註解：輸入主角在旅程中顯示的名稱 -->
+        <label class="setup-field">同行寵物<select name="companion"><option value="dog">小狗</option><option value="cat">小貓</option><option value="rabbit">小兔子</option><option value="none">不帶寵物</option></select></label><!-- 繁體中文註解：選擇寵物種類或不帶寵物 -->
+        <fieldset class="setup-options"><legend>外觀</legend><label><input type="radio" name="hairStyle" value="short" checked>短髮</label><label><input type="radio" name="hairStyle" value="long">長髮</label></fieldset><!-- 繁體中文註解：選擇主角短髮或長髮造型 -->
+        <label class="setup-field">頭髮顏色<input id="hairColor" name="hairColor" type="color" value="#49382f"></label><!-- 繁體中文註解：選擇主角頭髮顏色 -->
+        <label class="setup-toggle"><input type="checkbox" name="backpack">背上背包</label><!-- 繁體中文註解：選擇是否為主角配戴背包 -->
+        <fieldset class="setup-options outfit-options"><legend>穿著</legend><label><input type="radio" name="outfit" value="cotton-apron" checked>棉麻圍裙</label><label><input type="radio" name="outfit" value="japanese-robe">日式風格浴袍</label><label><input type="radio" name="outfit" value="windbreaker">機能防風外套</label><label><input type="radio" name="outfit" value="spring-dress">春游洋裝</label><label><input type="radio" name="outfit" value="loose-shirt">休閒寬鬆襯衫</label></fieldset><!-- 繁體中文註解：選擇主角五種穿著造型 -->
+        <button id="setupSubmit" type="submit">開始探索</button><!-- 繁體中文註解：完成設定或儲存角色變更 -->
+      </form><!-- 繁體中文註解：結束角色設定表單 -->
+    </section><!-- 繁體中文註解：結束角色設定遮罩 -->
+    <audio id="backgroundMusic" src="xmas.mp3" loop preload="auto"></audio><!-- 繁體中文註解：載入並循環播放本機聖誕背景音樂 -->
+    <div id="gameControls" class="game-controls" hidden><!-- 繁體中文註解：提供遊玩期間的角色與音樂設定 -->
+      <button id="roleSettingsButton" type="button">角色設定</button>
+      <button id="musicToggleButton" type="button" aria-pressed="false">開啟音樂</button>
+    </div>
+    <aside id="multiplayerPanel" class="multiplayer-panel" aria-label="多人連線"><!-- 繁體中文註解：顯示同房玩家、連線狀態與即時聊天 -->
+      <p id="multiplayerStatus" class="multiplayer-status" role="status">多人連線載入中…</p><!-- 繁體中文註解：顯示老師伺服器連線狀態 -->
+      <h2>同房玩家 <span id="multiplayerCount">0</span></h2><!-- 繁體中文註解：顯示目前房間人數 -->
+      <ul id="multiplayerRoster" class="multiplayer-roster"></ul><!-- 繁體中文註解：列出目前同房玩家與答題進度 -->
+      <div id="multiplayerChat" class="multiplayer-chat" role="log" aria-live="polite"></div><!-- 繁體中文註解：呈現同房玩家聊天訊息 -->
+      <form id="multiplayerChatForm" class="multiplayer-chat-form"><!-- 繁體中文註解：建立多人聊天輸入表單 -->
+        <input id="multiplayerChatInput" type="text" maxlength="160" placeholder="傳送訊息…" aria-label="聊天訊息" disabled><!-- 繁體中文註解：輸入最多 160 字的聊天訊息 -->
+        <button type="submit" disabled>送出</button><!-- 繁體中文註解：送出聊天訊息 -->
+      </form><!-- 繁體中文註解：結束多人聊天輸入表單 -->
+    </aside><!-- 繁體中文註解：結束多人連線面板 -->
+    <script type="module" src="sketch.js"></script><!-- 繁體中文註解：載入 Three.js 與 p5.js 場景程式 -->
+  </body><!-- 繁體中文註解：結束頁面內容 -->
+</html><!-- 繁體中文註解：結束 HTML 文件 -->

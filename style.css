@@ -1,0 +1,98 @@
+* { box-sizing: border-box; } /* 繁體中文註解：統一元素盒模型 */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; } /* 繁體中文註解：讓場景鋪滿視窗並隱藏捲軸 */
+body { background: #c8eff4; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; } /* 繁體中文註解：設定水色背景與繁體中文優先字型 */
+#scene { position: fixed; inset: 0; overflow: hidden; } /* 繁體中文註解：固定場景容器於整個視窗 */
+#scene canvas { display: block; width: 100%; height: 100%; } /* 繁體中文註解：讓 Three.js 畫布填滿容器 */
+canvas.p5Canvas { position: fixed; inset: 0; z-index: 2; touch-action: none; } /* 繁體中文註解：讓 p5.js 畫布覆蓋場景並接收操作 */
+.setup-backdrop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: rgba(42, 87, 91, 0.3); backdrop-filter: blur(5px); } /* 繁體中文註解：以柔和霧面遮罩呈現進場設定 */
+.setup-backdrop[hidden] { display: none; } /* 繁體中文註解：表單送出後隱藏設定遮罩 */
+.setup-card { width: min(760px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 24px; background: #fffaf0; color: #344b4d; box-shadow: 0 20px 60px rgba(37, 75, 76, 0.22); } /* 繁體中文註解：桌機雙欄呈現角色設定並限制高度，避免遮住場景 */
+.setup-card h1, .setup-card > p, .setup-preview, .outfit-options, .setup-card button { grid-column: 1 / -1; } /* 繁體中文註解：讓標題、預覽、穿著選項與送出按鈕跨越雙欄 */
+.setup-card h1 { margin: 0; font-size: 22px; line-height: 1.25; } /* 繁體中文註解：設定角色設定標題樣式 */
+.setup-card > p { margin: -4px 0 0; color: #687e79; font-size: 13px; line-height: 1.35; } /* 繁體中文註解：顯示簡短旅程說明 */
+.setup-preview { display: flex; align-items: center; gap: 16px; min-height: 148px; padding: 8px 16px; border: 1px solid #e3e5d8; border-radius: 16px; background: #f7f1e4; } /* 繁體中文註解：並排呈現 3D 預覽與服裝風格說明 */
+#characterPreviewCanvas { display: block; flex: 0 0 120px; width: 120px; height: 132px; border-radius: 12px; } /* 繁體中文註解：提供固定比例的角色即時預覽畫布 */
+.outfit-preview-copy { display: grid; justify-items: start; gap: 5px; min-width: 0; } /* 繁體中文註解：將風格標籤、情境與穿搭註記清楚分層 */
+.outfit-style-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: #e7d8b8; color: #725d3d; font-size: 11px; font-weight: 700; } /* 繁體中文註解：以膠囊標籤突顯服裝風格 */
+.outfit-preview-copy strong { color: #435f59; font-size: 13px; line-height: 1.4; } /* 繁體中文註解：呈現適合穿著的情境 */
+.outfit-preview-copy p { margin: 0; color: #687e79; font-size: 12px; line-height: 1.5; } /* 繁體中文註解：簡短描述服裝剪裁與設計細節 */
+.setup-preview.is-changing { animation: outfit-preview-in 260ms ease-out; } /* 繁體中文註解：切換服裝時套用淡入與微縮放動畫 */
+@keyframes outfit-preview-in { from { opacity: 0.55; transform: scale(0.975); } to { opacity: 1; transform: scale(1); } } /* 繁體中文註解：定義服裝預覽的淡入微縮放過場 */
+.setup-field { display: grid; gap: 5px; color: #4a6460; font-size: 13px; font-weight: 700; } /* 繁體中文註解：讓文字輸入與下拉選單標籤清晰分層 */
+.setup-field input, .setup-field select { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid #d6dfd1; border-radius: 12px; outline: none; background: #ffffff; color: #344b4d; font: inherit; font-weight: 400; } /* 繁體中文註解：統一名稱欄位與動物選單外觀 */
+.setup-field input:focus, .setup-field select:focus { border-color: #69bcae; box-shadow: 0 0 0 3px rgba(105, 188, 174, 0.2); } /* 繁體中文註解：為目前選取的欄位加上清晰焦點 */
+#hairColor { width: 72px; min-height: 38px; padding: 3px; cursor: pointer; } /* 繁體中文註解：讓色彩選擇器小巧且容易操作 */
+.setup-toggle { display: flex; align-items: center; gap: 8px; min-height: 28px; color: #526c68; font-size: 13px; cursor: pointer; } /* 繁體中文註解：清楚呈現是否攜帶背包的勾選選項 */
+.setup-toggle input { accent-color: #65b9a6; } /* 繁體中文註解：讓背包勾選框沿用場景湖水綠色 */
+.setup-options { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 6px 10px 8px; border: 1px solid #e3e5d8; border-radius: 14px; } /* 繁體中文註解：將外觀與穿著選項整理成輕量選擇區 */
+.setup-options legend { padding: 0 5px; color: #4a6460; font-size: 13px; font-weight: 700; } /* 繁體中文註解：標示每組角色選項用途 */
+.setup-options label { flex: 1; display: flex; align-items: center; gap: 7px; min-height: 25px; color: #526c68; font-size: 13px; cursor: pointer; } /* 繁體中文註解：讓兩個單選項目容易點選 */
+.outfit-options label { flex: 1 1 calc(33.333% - 10px); } /* 繁體中文註解：讓五種穿著選項以三欄排列並節省表單高度 */
+.setup-options input { accent-color: #65b9a6; } /* 繁體中文註解：以場景湖水綠色強調已選選項 */
+.setup-card button { min-height: 42px; margin-top: 1px; border: 0; border-radius: 14px; background: #e7b94d; color: #3d4c43; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; } /* 繁體中文註解：設計明顯的開始探索按鈕 */
+.setup-card button:hover { background: #f0c95e; } /* 繁體中文註解：滑鼠移入時微亮開始按鈕 */
+@media (max-width: 640px) { .setup-backdrop { padding: 10px; } .setup-card { width: min(480px, 100%); grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 14px; } .setup-card h1, .setup-card > p, .setup-preview, .outfit-options, .setup-card button { grid-column: 1; } .setup-card h1 { font-size: 20px; } .setup-preview { gap: 10px; min-height: 118px; padding: 6px 10px; } #characterPreviewCanvas { flex-basis: 88px; width: 88px; height: 104px; } .outfit-preview-copy p { font-size: 11px; } .outfit-options label { flex-basis: calc(50% - 10px); } } /* 繁體中文註解：手機改用單欄並縮小預覽，避免文字及操作區擁擠 */
+@media (max-width: 360px) { .setup-preview { gap: 7px; padding: 5px 7px; } #characterPreviewCanvas { flex-basis: 76px; width: 76px; height: 96px; } .outfit-preview-copy strong { font-size: 12px; } .outfit-preview-copy p { font-size: 10px; } } /* 繁體中文註解：窄螢幕進一步壓縮預覽寬度以保留說明文字空間 */
+@media (max-height: 520px) { .setup-card { gap: 4px; padding: 12px; } .setup-options { padding: 4px 8px 5px; } .setup-options label { min-height: 22px; } } /* 繁體中文註解：縮短低高度視窗的表單以便看見開始按鈕 */
+@media (prefers-reduced-motion: reduce) { .setup-preview.is-changing { animation: none; } } /* 繁體中文註解：尊重使用者減少動態效果的系統偏好 */
+#backgroundMusic { display: none; } /* 繁體中文註解：背景音樂不顯示原生播放器 */
+.game-controls { position: fixed; z-index: 6; top: 20px; left: 20px; display: flex; justify-content: center; gap: 8px; width: 200px; } /* 繁體中文註解：將角色設定與音樂按鈕並排置於水上綠洲資訊框內 */
+.game-controls[hidden] { display: none; } /* 繁體中文註解：尚未開始探索時隱藏遊戲控制 */
+.game-controls button { min-width: 80px; min-height: 28px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 9px; background: rgba(255, 250, 239, 0.94); color: #405d57; font: inherit; font-size: 10px; font-weight: 700; box-shadow: 0 4px 14px rgba(43, 74, 73, 0.12); cursor: pointer; } /* 繁體中文註解：配合資訊卡保留遊戲控制 */
+#roleSettingsButton, #musicToggleButton { width: 96px; min-width: 96px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 9px; color: #38463f; font-size: 10px; font-weight: 400; box-shadow: none; } /* 繁體中文註解：統一資訊框內角色設定與音樂按鈕尺寸 */
+#roleSettingsButton { background: #a9dce8; } /* 繁體中文註解：以淺藍色呈現角色設定按鈕 */
+#musicToggleButton { background: #c8dfb2; } /* 繁體中文註解：以柔和綠色呈現音樂開關 */
+#roleSettingsButton:hover { background: #bce7ef; } /* 繁體中文註解：滑鼠移入時微亮淺藍色按鈕 */
+#musicToggleButton:hover { background: #d7e9c5; } /* 繁體中文註解：滑鼠移入時微亮音樂按鈕 */
+.game-controls button:hover { background: #ffffff; } /* 繁體中文註解：滑鼠移入時強化控制按鈕對比 */
+.game-controls button:focus-visible { outline: 3px solid rgba(80, 166, 139, 0.65); outline-offset: 2px; } /* 繁體中文註解：為鍵盤操作提供清楚焦點 */
+#stampPanel { position: fixed; z-index: 4; top: 20px; left: 20px; width: 164px; padding: 8px 9px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 16px; background: rgba(255, 250, 239, 0.86); color: #344b4d; box-shadow: 0 8px 24px rgba(43, 74, 73, 0.12); pointer-events: none; } /* 繁體中文註解：固定呈現五島集章狀態且減少遮擋城市全景 */
+#stampPanel h2 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 5px; font-size: 12px; line-height: 1.2; } /* 繁體中文註解：清楚標示集章框標題與進度 */
+#stampProgressCount { color: #5da77b; font-size: 12px; } /* 繁體中文註解：強調目前完成的紀念章數量 */
+.stamp-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } /* 繁體中文註解：將五枚印章整齊排列 */
+.stamp-item { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 4px; min-height: 22px; padding: 2px 3px; border-radius: 9px; color: #73817d; font-size: 10px; } /* 繁體中文註解：排列島嶼印章、名稱與收集狀態 */
+.stamp-icon { filter: grayscale(1); opacity: 0.42; font-size: 15px; line-height: 1; text-align: center; } /* 繁體中文註解：未收集印章以灰階呈現 */
+.stamp-status { color: #87918c; font-size: 8px; white-space: nowrap; } /* 繁體中文註解：標示尚未集章狀態 */
+.stamp-item.is-collected { background: #e8f5e9; color: #365e47; font-weight: 700; } /* 繁體中文註解：為已收集印章加上柔和綠色底 */
+.stamp-item.is-collected .stamp-icon { filter: none; opacity: 1; text-shadow: 0 0 10px rgba(244, 189, 74, 0.8); } /* 繁體中文註解：讓已收集的彩色印章亮起 */
+.stamp-item.is-collected .stamp-status { color: #43885d; font-weight: 700; } /* 繁體中文註解：明確標示已集章 */
+.modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(36, 61, 61, 0.48); backdrop-filter: blur(4px); } /* 繁體中文註解：以遮罩與置中卡片呈現測驗及結算視窗 */
+#quizModal[hidden], #certificateModal[hidden] { display: none; } /* 繁體中文註解：確保隱藏屬性可關閉彈窗 */
+.modal-card { position: relative; width: min(650px, 100%); max-height: min(90vh, 760px); overflow-y: auto; padding: 24px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 22px; background: #fffaf0; color: #344b4d; box-shadow: 0 24px 70px rgba(26, 51, 52, 0.3); } /* 繁體中文註解：建立可捲動且適合長題目的測驗卡 */
+.modal-close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f0eadc; color: #5c6e69; font: inherit; font-size: 24px; line-height: 1; cursor: pointer; } /* 繁體中文註解：提供明確的關閉按鈕且不會完成集章 */
+.modal-eyebrow { margin: 0 40px 5px 0; color: #ba7841; font-size: 12px; font-weight: 700; } /* 繁體中文註解：標示目前島嶼或冒險完成狀態 */
+.modal-card h2 { margin: 0 36px 12px 0; font-size: 22px; } /* 繁體中文註解：突出測驗及證書標題 */
+.quiz-question { margin: 0 0 14px; color: #516966; font-size: 14px; line-height: 1.7; } /* 繁體中文註解：保持情境題目易讀 */
+.quiz-choices { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; } /* 繁體中文註解：將四個答案選項排列成可點選卡片 */
+.quiz-choice { display: grid; grid-template-columns: 18px 22px 1fr; align-items: start; gap: 8px; padding: 10px 12px; border: 1px solid #e4e3d6; border-radius: 13px; background: #fffdf8; color: #4a625e; font-size: 12px; line-height: 1.55; cursor: pointer; } /* 繁體中文註解：提供清楚的單選答案區域 */
+.quiz-choice.is-selected { border-color: #69bcae; background: #eef8f3; box-shadow: 0 0 0 2px rgba(105, 188, 174, 0.15); } /* 繁體中文註解：突顯目前選取的答案 */
+.quiz-choice input { margin: 2px 0 0; accent-color: #55a889; } /* 繁體中文註解：使用湖水綠單選按鈕 */
+.quiz-choice-code { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #f0eadc; color: #6b7166; font-size: 10px; font-weight: 700; } /* 繁體中文註解：以圓形標示 A、B、C、D 代碼 */
+.quiz-choice-text { white-space: pre-line; } /* 繁體中文註解：保留工作表選項中的說明換行 */
+.form-feedback { min-height: 18px; margin: 7px 0 2px; color: #b34e42; font-size: 12px; } /* 繁體中文註解：顯示未選答案等表單提示 */
+.modal-submit { width: 100%; min-height: 44px; margin-top: 6px; border: 0; border-radius: 13px; background: #e7b94d; color: #3d4c43; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; } /* 繁體中文註解：提供明確的確認送出操作 */
+.modal-submit:hover { background: #f0c95e; } /* 繁體中文註解：滑鼠移入時微亮送出按鈕 */
+.certificate-card { width: min(540px, 100%); padding: 30px; border: 2px solid #e5c777; background: linear-gradient(145deg, #fffaf0, #f8f2df); text-align: center; } /* 繁體中文註解：將冒險結果呈現為溫暖的結算證書 */
+.certificate-card .modal-eyebrow { margin-right: 0; color: #ad7834; } /* 繁體中文註解：置中顯示完成旅程提示 */
+.certificate-card h2 { margin: 0 30px 8px; color: #765633; } /* 繁體中文註解：強調冒險結算證書名稱 */
+.certificate-traveler { margin: 0 0 8px; color: #5b736b; font-size: 14px; } /* 繁體中文註解：顯示完成旅程的主角名稱 */
+.certificate-choice { margin: 0 0 12px; color: #6a7e76; font-size: 12px; } /* 繁體中文註解：呈現人格計分統計 */
+.certificate-personality { margin: 8px 0; color: #b56e39; font-size: 23px; } /* 繁體中文註解：突出 Excel 對應的專屬旅人稱號 */
+.certificate-traits { margin: 0; color: #526963; font-size: 13px; line-height: 1.8; } /* 繁體中文註解：說明旅人人格特質與旅遊風格 */
+.certificate-keywords { display: grid; gap: 6px; margin: 18px 0 0; padding: 12px; border-radius: 13px; background: #f4e8c5; color: #775f3d; font-size: 12px; } /* 繁體中文註解：醒目呈現五島祝福關鍵字 */
+.certificate-breakdown { margin: 12px 0 0; color: #71817a; font-size: 11px; } /* 繁體中文註解：列出各選項票數與統計方式 */
+.certificate-card .modal-submit { margin-top: 16px; } /* 繁體中文註解：將再玩一次按鈕放在證書內容最下方 */
+@media (max-width: 520px) { #stampPanel { top: 10px; left: 10px; width: 164px; padding: 7px 8px; } .stamp-item { min-height: 22px; font-size: 9px; } .modal-backdrop { padding: 10px; } .modal-card { padding: 20px 16px; border-radius: 18px; } .modal-card h2 { font-size: 19px; } .quiz-question { font-size: 13px; } .quiz-choice { padding: 9px; font-size: 11px; } .certificate-card { padding: 24px 18px; } .certificate-personality { font-size: 20px; } } /* 繁體中文註解：調整手機集章框與測驗卡片尺寸 */
+.multiplayer-panel { position: fixed; z-index: 4; top: 16px; right: 16px; display: grid; grid-template-rows: auto auto minmax(36px, 1fr) minmax(60px, 120px) auto; gap: 7px; width: min(290px, calc(100vw - 32px)); max-height: min(430px, calc(100vh - 32px)); padding: 12px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 16px; background: rgba(255, 250, 239, 0.92); color: #344b4d; box-shadow: 0 8px 24px rgba(43, 74, 73, 0.16); } /* 繁體中文註解：在右上角呈現連線、同房玩家與聊天面板 */
+.multiplayer-status { margin: 0; color: #8b6a36; font-size: 11px; font-weight: 700; } /* 繁體中文註解：以醒目文字顯示連線狀態 */
+.multiplayer-status.is-online { color: #43885d; } /* 繁體中文註解：以綠色表示已連線 */
+.multiplayer-status.is-error, .multiplayer-status.is-offline { color: #b34e42; } /* 繁體中文註解：以紅色表示連線失敗或中斷 */
+.multiplayer-panel h2 { display: flex; justify-content: space-between; margin: 0; color: #435f59; font-size: 12px; } /* 繁體中文註解：標示同房玩家清單與人數 */
+.multiplayer-roster { display: grid; align-content: start; gap: 3px; min-height: 36px; max-height: 90px; overflow-y: auto; margin: 0; padding: 0; list-style: none; color: #526963; font-size: 11px; } /* 繁體中文註解：可捲動查看玩家名稱與答題進度 */
+.multiplayer-chat { display: grid; align-content: end; gap: 3px; min-height: 60px; max-height: 120px; overflow-y: auto; padding: 6px; border-radius: 9px; background: rgba(237, 244, 233, 0.86); color: #526963; font-size: 11px; } /* 繁體中文註解：限制聊天訊息區高度並保持易讀 */
+.multiplayer-chat p { overflow-wrap: anywhere; margin: 0; line-height: 1.4; } /* 繁體中文註解：避免長訊息撐開聊天面板 */
+.multiplayer-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; } /* 繁體中文註解：並排顯示聊天輸入框與送出按鈕 */
+.multiplayer-chat-form input { min-width: 0; height: 30px; padding: 5px 8px; border: 1px solid #d6dfd1; border-radius: 8px; font: inherit; font-size: 11px; } /* 繁體中文註解：設定精簡易用的聊天輸入欄位 */
+.multiplayer-chat-form button { padding: 0 9px; border: 0; border-radius: 8px; background: #c8dfb2; color: #405d57; font: inherit; font-size: 11px; cursor: pointer; } /* 繁體中文註解：使用柔和綠色聊天送出按鈕 */
+.multiplayer-chat-form button:disabled, .multiplayer-chat-form input:disabled { cursor: not-allowed; opacity: 0.6; } /* 繁體中文註解：尚未連線時清楚呈現停用狀態 */
+@media (max-width: 520px) { .multiplayer-panel { top: 10px; right: 10px; width: min(240px, calc(100vw - 200px)); max-height: min(340px, calc(100vh - 20px)); padding: 8px; gap: 5px; } .multiplayer-chat { min-height: 48px; max-height: 90px; } } /* 繁體中文註解：小螢幕縮小多人面板並保留地圖操作空間 */
